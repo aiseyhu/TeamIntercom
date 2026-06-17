@@ -1,0 +1,282 @@
+<Window x:Class="TeamIntercom.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TeamIntercom"
+        mc:Ignorable="d"
+        x:Name="WalkieTalkieWindow"
+        Title="LocalNet Walkie-Talkie" Height="350" Width="400" 
+        Background="#121214" Foreground="#ECEFF1"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        Icon="logo.png">
+    
+    <Window.Resources>
+        <!-- Card Container Style -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#1A1A1E" />
+            <Setter Property="BorderBrush" Value="#2A2A32" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <!-- Dropdown Control Style -->
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#25252B" />
+            <Setter Property="Foreground" Value="#ECEFF1" />
+            <Setter Property="BorderBrush" Value="#383842" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Style.Resources>
+                <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#25252B" />
+                <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#ECEFF1" />
+            </Style.Resources>
+        </Style>
+
+        <!-- TextBox Style -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#25252B" />
+            <Setter Property="Foreground" Value="#ECEFF1" />
+            <Setter Property="BorderBrush" Value="#383842" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="CaretBrush" Value="#00ADB5" />
+        </Style>
+
+        <!-- Label Style -->
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="#A0AAB2" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="0,0,0,2" />
+            <Setter Property="FontSize" Value="10" />
+        </Style>
+
+        <!-- Button Style -->
+        <Style x:Key="ActionButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#00ADB5" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#00C4CC"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#008087"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- PTT Speak Button Style -->
+        <Style x:Key="PTTButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#1E2F32" />
+            <Setter Property="BorderBrush" Value="#00ADB5" />
+            <Setter Property="Foreground" Value="#00ADB5" />
+            <Setter Property="Width" Value="110" />
+            <Setter Property="Height" Value="110" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Ellipse x:Name="glowEllipse" Fill="#00ADB5" Opacity="0.0" Margin="-6"/>
+                            <Ellipse x:Name="innerEllipse" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="4"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="innerEllipse" Property="Fill" Value="#243F43" />
+                                <Setter TargetName="glowEllipse" Property="Opacity" Value="0.1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="innerEllipse" Property="Fill" Value="#E94560" />
+                                <Setter TargetName="innerEllipse" Property="Stroke" Value="#FF6B6B" />
+                                <Setter TargetName="glowEllipse" Property="Fill" Value="#E94560" />
+                                <Setter TargetName="glowEllipse" Property="Opacity" Value="0.2" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Status banner -->
+            <RowDefinition Height="*"/>    <!-- Main Speak UI -->
+            <RowDefinition Height="Auto"/> <!-- Settings section (collapsible) -->
+            <RowDefinition Height="Auto"/> <!-- Footer & Status -->
+        </Grid.RowDefinitions>
+
+        <!-- Row 0: Status Banner -->
+        <Border Grid.Row="0" Background="#1C2E2A" BorderBrush="#2E544A" BorderThickness="1" CornerRadius="4" Padding="6,3" Margin="0,0,0,12" x:Name="StatusBanner">
+            <TextBlock Text="● Service Listening" Foreground="#52E3C2" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" x:Name="StatusText"/>
+        </Border>
+
+        <!-- Row 1: Speak UI (Focused) -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="20"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- SPEAK PTT Button -->
+                    <Button x:Name="SpeakBtn" Grid.Column="0" Style="{StaticResource PTTButtonStyle}" 
+                            PreviewMouseDown="SpeakBtn_PreviewMouseDown" PreviewMouseUp="SpeakBtn_PreviewMouseUp">
+                        <StackPanel>
+                            <TextBlock Text="SPEAK" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="SpeakBtnSubtext" Text="Hold/Alt" FontSize="8" Foreground="#8A929A" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Alert Ring Button -->
+                    <Button x:Name="RingBtn" Grid.Column="2" Style="{StaticResource PTTButtonStyle}" Width="90" Height="90" Background="#24242D" BorderBrush="#8A929A" Foreground="#8A929A" VerticalAlignment="Center" Click="RingBtn_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Grid>
+                                    <Ellipse x:Name="innerEllipse" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="3"/>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="🔔 ALERT" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center"/>
+                                        <TextBlock Text="Ring Peers" FontSize="8" Foreground="#8A929A" HorizontalAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="innerEllipse" Property="Fill" Value="#30303D" />
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="innerEllipse" Property="Fill" Value="#00ADB5" />
+                                        <Setter TargetName="innerEllipse" Property="Stroke" Value="#00C4CC" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </Grid>
+
+                <!-- Checkboxes and toggle settings -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                    <CheckBox x:Name="LoopbackCheck" Content="Loopback" Foreground="#ECEFF1" Margin="0,0,12,0" FontSize="11" Checked="LoopbackCheck_Changed" Unchecked="LoopbackCheck_Changed"/>
+                    <Button x:Name="ToggleSettingsBtn" Content="⚙ Settings" Background="Transparent" Foreground="#00ADB5" BorderThickness="0" Cursor="Hand" Click="ToggleSettingsBtn_Click" FontSize="11" FontWeight="Bold"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <!-- Row 2: Settings Section (Hidden by Default) -->
+        <ScrollViewer Grid.Row="2" x:Name="SettingsCard" Visibility="Collapsed" Height="310" VerticalScrollBarVisibility="Auto" Margin="0,10,0,5">
+            <StackPanel>
+                <!-- Audio Config -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Audio Configuration" FontSize="11" FontWeight="Bold" Foreground="#00ADB5" Margin="0,0,0,6"/>
+                        
+                        <Label Content="MICROPHONE (INPUT DEVICE)"/>
+                        <ComboBox x:Name="InputDeviceCombo" Margin="0,0,0,6" SelectionChanged="InputDeviceCombo_SelectionChanged"/>
+
+                        <Label Content="SPEAKERS (OUTPUT DEVICE)"/>
+                        <ComboBox x:Name="OutputDeviceCombo" SelectionChanged="OutputDeviceCombo_SelectionChanged"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Network Config -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Network Configuration" FontSize="11" FontWeight="Bold" Foreground="#00ADB5" Margin="0,0,0,6"/>
+
+                        <Label Content="NETWORK INTERFACE IP"/>
+                        <ComboBox x:Name="NetworkInterfaceCombo" Margin="0,0,0,6" SelectionChanged="NetworkInterfaceCombo_SelectionChanged"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="6"/>
+                                <ColumnDefinition Width="80"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <StackPanel Grid.Column="0">
+                                <Label Content="MULTICAST IP"/>
+                                <TextBox x:Name="MulticastIpText" Text="224.1.1.1"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <Label Content="PORT"/>
+                                <TextBox x:Name="PortText" Text="54321"/>
+                            </StackPanel>
+                        </Grid>
+                        
+                        <Button Content="Apply Network Settings" Style="{StaticResource ActionButtonStyle}" Margin="0,8,0,0" x:Name="ApplyNetworkBtn" Click="ApplyNetworkBtn_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Hotkey Config -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Push-to-Talk / Alert Hotkey" FontSize="11" FontWeight="Bold" Foreground="#00ADB5" Margin="0,0,0,6"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="100"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Background="#25252B" BorderBrush="#383842" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Height="28">
+                                <TextBlock x:Name="HotkeyDisplay" Text="Alt" Foreground="#FFFFFF" FontWeight="Bold" VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="11"/>
+                            </Border>
+
+                            <Button x:Name="RecordHotkeyBtn" Grid.Column="1" Content="Record Hotkey" Style="{StaticResource ActionButtonStyle}" Margin="6,0,0,0" Click="RecordHotkeyBtn_Click"/>
+                        </Grid>
+                        <TextBlock Text="Alert Shortcut: Shift + Click Ring to play globally." FontSize="9" Foreground="#8A929A" Margin="0,4,0,0" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Extra Options -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <CheckBox x:Name="MinimizeToTrayCheck" Content="Minimize to Tray on Close" Foreground="#ECEFF1" IsChecked="True" FontSize="11"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Row 3: Footer & Status -->
+        <Grid Grid.Row="3" Margin="0,5,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            
+            <StackPanel Grid.Column="0">
+                <TextBlock x:Name="StatusBarText" Text="Ready" Foreground="#8A929A" FontSize="9" TextTrimming="CharacterEllipsis"/>
+                <!-- Subtle developer footer -->
+                <TextBlock Text="Developed by Ankit" Foreground="#44444F" FontSize="9" FontWeight="SemiBold" Margin="0,2,0,0"/>
+            </StackPanel>
+            
+            <TextBlock x:Name="StatusSubText" Grid.Column="1" Text="ID: 0000" Foreground="#555555" FontSize="9" VerticalAlignment="Center"/>
+        </Grid>
+    </Grid>
+</Window>
